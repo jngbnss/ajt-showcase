@@ -1,52 +1,69 @@
 # AJT
 
-SSAFY team project · Backend contributions and engineering notes by Jongbin Moon
+An AI platform for internal knowledge and scheduling.
 
 [한국어](./README.md) · **English**
 
-<table>
-<tr><td width="10000">
-<p><img src="https://img.shields.io/badge/AI%20KNOWLEDGE%20PLATFORM-2763B4?style=for-the-badge" alt="AI KNOWLEDGE PLATFORM" /></p>
-<h3>📚 AJT — AI-Powered Internal Knowledge &amp; Scheduling Platform</h3>
-<p><a href="./assets/ajt.png"><img src="./assets/ajt.png" alt="Service screenshot · Wiki management" width="860" /></a><br/><sub>Service screenshot · Wiki management</sub></p>
-<p>A service that turns internal documents into an AI-managed wiki and provides access to knowledge and schedules according to user permissions.</p>
-<p><img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&amp;logo=openjdk&amp;logoColor=white" alt="Java" />
-<img src="https://img.shields.io/badge/Spring%20Boot-6DB33F?style=flat-square&amp;logo=springboot&amp;logoColor=white" alt="Spring Boot" />
-<img src="https://img.shields.io/badge/Spring%20Security-6DB33F?style=flat-square&amp;logo=springsecurity&amp;logoColor=white" alt="Spring Security" />
-<img src="https://img.shields.io/badge/JPA-59666C?style=flat-square&amp;logo=hibernate&amp;logoColor=white" alt="JPA" />
-<img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&amp;logo=mysql&amp;logoColor=white" alt="MySQL" /></p>
-<p><strong>Engineering focus · Current permissions and conflict handling after authentication</strong></p>
-<ul>
-<li><strong>Contributions:</strong> Authentication and password management; user, department, scheduling, and inquiry features</li>
-<li><strong>Improvements:</strong> Document and wiki access control; scheduling and inquiry conflict handling; account-status and permission revalidation for existing JWTs</li>
-</ul>
-<p><a href="https://lab.ssafy.com/s15-webmobile2-sub1/S15P11B106"><img src="https://img.shields.io/badge/SOURCE%20CODE-2763B4?style=flat-square&amp;logo=gitlab&amp;logoColor=white" alt="SOURCE CODE" /></a> <a href="https://www.youtube.com/watch?v=fk7IhHb2eV8"><img src="https://img.shields.io/badge/DEMO-2763B4?style=flat-square&amp;logo=youtube&amp;logoColor=white" alt="DEMO" /></a></p>
-</td></tr>
-</table>
+**I worked on authentication, permissions, users, departments, schedules, inquiries and edit-conflict handling.**
 
-## Authentication and access control
+## My contribution
 
-I worked on authentication, password management, user and department administration, and document/wiki access control. I also improved request handling for changes to account status or permissions after token issuance.
+| Area | My work |
+| --- | --- |
+| Authentication & permissions | Login and password management; revalidation of current account status and permissions. |
+| Users & document access | User and department management; document and wiki queries and access control. |
+| Schedules & inquiries | Schedule and inquiry APIs, including version-based edit-conflict handling. |
 
-- Revalidated inactive or unapproved account status for existing JWTs
-- Refined access control to reflect changes in admin permissions
-- Connected user and department scope with document and wiki visibility
+<sub>Within the team’s AI knowledge platform, I worked on authentication, business APIs and document access control.</sub>
 
-## Scheduling and inquiry update conflicts
+## Service screenshot
 
-I improved version-based conflict handling so that a save from an outdated screen would not overwrite newer changes. Existing test records cover successful updates with current versions and conflict responses for stale versions.
+<a href="./assets/ajt.png"><img src="./assets/ajt.png" alt="Actual service screenshot: wiki management." width="760"></a>
 
-These checks are not presented as proof of integrity under every parallel workload.
+<sub>Actual service screenshot: wiki management.. Team service screenshot; my work is listed above.</sub>
 
-## Scheduling screen
+## Engineering notes
 
-![AJT scheduling screen](./assets/ajt-schedule.png)
+### Authentication and access control
 
-[Service demo](https://www.youtube.com/watch?v=fk7IhHb2eV8)
+**Problem**
 
+Existing login tokens could retain old information after an account was disabled or its role changed.
 
----
+**Change**
 
-This public showcase contains screenshots and personal contribution notes. Team-wide features are distinguished from my own contributions. Original source links may require access.
+Read current member status and permissions from the database when handling requests and used them to build authentication.
 
-[GitHub Profile](https://github.com/jngbnss)
+**Evidence**
+
+Added regression tests for 401 responses from disabled or unapproved accounts and 403 responses after an administrator was demoted, using existing tokens.
+
+<sub>Reflecting current account state adds database reads. Incident reduction and latency improvements were not measured.</sub>
+
+### Handling schedule and inquiry edit conflicts
+
+**Problem**
+
+Stale edits could overwrite newer data, and duplicate inquiry replies could surface as generic errors.
+
+**Change**
+
+Connected schedule edit-time tokens to the save path and mapped duplicate inquiry-save conflicts to 409 responses.
+
+**Evidence**
+
+Added tests for successful saves, stale or reused tokens, and inquiry-conflict responses.
+
+<sub>For compatibility, schedule requests without a token bypassed this check. These tests do not establish correctness under all real-database concurrent loads.</sub>
+
+## Tech stack
+
+<p><img src="./assets/java.svg" alt="Java" height="22"> <img src="./assets/spring-boot.svg" alt="Spring Boot" height="22"> <img src="./assets/jpa.svg" alt="JPA" height="22"> <img src="./assets/mysql.svg" alt="MySQL" height="22"></p>
+
+`Spring Security`
+
+## Links
+
+[Demo](https://www.youtube.com/watch?v=fk7IhHb2eV8) · [Source code](https://lab.ssafy.com/s15-webmobile2-sub1/S15P11B106) · [GitHub Profile](https://github.com/jngbnss)
+
+<sub>This repository documents the team service and my contributions. Access to the original source may require permission.</sub>
